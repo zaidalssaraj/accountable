@@ -8,6 +8,7 @@ export default function Login({ users }: { users: U[] }) {
   const [pin, setPin] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(0);
 
   async function submit(full: string) {
     setBusy(true);
@@ -23,6 +24,7 @@ export default function Login({ users }: { users: U[] }) {
     }
     const j = await res.json().catch(() => ({}));
     setErr(j.error || "Something went wrong.");
+    setShake((n) => n + 1);
     setPin("");
     setBusy(false);
   }
@@ -52,10 +54,10 @@ export default function Login({ users }: { users: U[] }) {
     <main className="login">
       <h1>Hey {who.name}</h1>
       <p>Enter your PIN</p>
-      <div className="pin">
-        {[0, 1, 2, 3].map((i) => <span key={i} className={i < pin.length ? "f" : ""}>{i < pin.length ? "•" : ""}</span>)}
+      <div key={shake} className={`pin${shake ? " shake" : ""}`} aria-label={`${pin.length} of 4 digits entered`}>
+        {[0, 1, 2, 3].map((i) => <span key={i} className={i < pin.length ? "f" : ""}><i /></span>)}
       </div>
-      <div className="err">{err}</div>
+      <div className="err" role="alert">{err}</div>
       <div className="pad">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => <button key={d} onClick={() => press(d)}>{d}</button>)}
         <button className="ghost" onClick={() => { setWho(null); setPin(""); setErr(""); }}>Back</button>
